@@ -80,8 +80,13 @@ Still working with the precipitation data, this exercise focuses on visualizing 
 a.  Plot the precipitation data for the Himalayan region.
 
     ```{r}
-    #2a_Himalayan precipitation
-    plot(temp_himalayan)
+    #2a&b_plot and add name
+    topo_himalayan <- plot(temp_himalayan,
+         main = "Precipitation in the Himalayan region",
+         #2c_change color
+         col = topo.colors(100)
+         )
+    topo_himalayan
     ```
 
 b.  Add a descriptive title to the plot.+
@@ -89,6 +94,17 @@ b.  Add a descriptive title to the plot.+
 c.  Change the palette to that of `topo.colors` (use `?topo.colors` for details) and print the resultant plot.
 
 d.  Change the palette to one from [ColorBrewer](https://colorbrewer2.org) for sequential (continuous) data.
+
+    ```{r}
+    #Hi eve remember change this to continuous dat
+    #2d
+    brewer_himalayan <- plot(temp_himalayan,
+                           main = "Precipitation in the Himalayan region",
+                           #2c_change color
+                           col =  hcl.colors(n = 50, palette = "YlOrBr")
+    )
+    brewer_himalayan
+    ```
 
 ### 3. Working with Vector Data in `terra` (20 points)
 
@@ -98,11 +114,43 @@ a.  Create a data frame of three peaks in the Himalayan region: (`lat`, `lon`)
 - Annapurna: (28.53, 83.81)
 - Mount Everest: (28.05, 86.91)
 
+```{r}
+#3a
+Himalayan_peaks <- data.frame(
+  lat = c(35.93, 28.53, 28.05),
+  lon = c(76.50, 83.81, 86.91),
+  name = c("K2", "Annapurna", "Mount Everest")
+)
+Himalayan_peaks
+```
+
 b.  Create a `SpatVector` object from the data frame with peak data.
+
+    ```{r}
+    #3b
+    SpatVector <- vect(Himalayan_peaks,
+                       geom = c("lon", "lat"),
+                       crs = crs(temp_himalayan))
+    ```
 
 c.  Plot the precipitation data, and add the points of the peaks onto the plot. Remember that we need to run the lines of code together to avoid an error.
 
+    ```{r}
+    #3c
+    temp_colr <-  topo.colors(100)
+
+    plot(temp_himalayan, col = temp_colr)
+    plot(SpatVector, add = TRUE)
+    ```
+
 d.  Add labels to the points representing the peaks to the plot.
+
+    ```{r}
+    plot(temp_himalayan, col = temp_colr)
+    plot(SpatVector, add = TRUE)
+    text(SpatVector, labels = "name", pos = 4)
+
+    ```
 
 ### 4. Modifying Raster Values (20 points)
 

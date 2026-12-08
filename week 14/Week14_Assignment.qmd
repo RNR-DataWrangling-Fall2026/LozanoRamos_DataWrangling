@@ -58,7 +58,7 @@ c.  Define a geographic extent object for the Himalayan region.
     - Bottom right: (26.93, 97.15)
 
     ```{r}
-    himalayan <- ext(c(69.33, 97.15, 25.93, 40.37))
+    himalayan <- ext(c(69.33, 97.15, 26.93, 40.37))
     himalayan
     ```
 
@@ -80,28 +80,37 @@ Still working with the precipitation data, this exercise focuses on visualizing 
 a.  Plot the precipitation data for the Himalayan region.
 
     ```{r}
-    #2a&b_plot and add name
-    topo_himalayan <- plot(temp_himalayan,
-         main = "Precipitation in the Himalayan region",
-         #2c_change color
-         col = topo.colors(100)
-         )
-    topo_himalayan
+    #2a_plot
+    map_himalayan <- plot(temp_himalayan)
+    map_himalayan
     ```
 
-b.  Add a descriptive title to the plot.+
+b.  Add a descriptive title to the plot.
+
+    ```{r}
+    #2b_plot and add name
+    title_himalayan <- plot(temp_himalayan,
+                           main = "Mean Precipitation in the Himalayan region")
+    title_himalayan
+    ```
 
 c.  Change the palette to that of `topo.colors` (use `?topo.colors` for details) and print the resultant plot.
+
+    ```{r}
+    #2c change colors
+    topo_himalayan <- plot(temp_himalayan,
+                          col = topo.colors(1000))
+    topo_himalayan
+    ```
 
 d.  Change the palette to one from [ColorBrewer](https://colorbrewer2.org) for sequential (continuous) data.
 
     ```{r}
-    #Hi eve remember change this to continuous dat
     #2d
     brewer_himalayan <- plot(temp_himalayan,
                            main = "Precipitation in the Himalayan region",
                            #2c_change color
-                           col =  hcl.colors(n = 50, palette = "YlOrBr")
+                           col =  hcl.colors(n = 50, palette = "ArmyRose")
     )
     brewer_himalayan
     ```
@@ -117,9 +126,9 @@ a.  Create a data frame of three peaks in the Himalayan region: (`lat`, `lon`)
 ```{r}
 #3a
 Himalayan_peaks <- data.frame(
+  peak = c("K2", "Annapurna", "Mount Everest")
   lat = c(35.93, 28.53, 28.05),
-  lon = c(76.50, 83.81, 86.91),
-  name = c("K2", "Annapurna", "Mount Everest")
+  lon = c(76.50, 83.81, 86.91)
 )
 Himalayan_peaks
 ```
@@ -137,8 +146,7 @@ c.  Plot the precipitation data, and add the points of the peaks onto the plot. 
 
     ```{r}
     #3c
-    temp_colr <-  topo.colors(100)
-
+    temp_colr <-  hcl.colors(100, palette = "Pubu")
     plot(temp_himalayan, col = temp_colr)
     plot(SpatVector, add = TRUE)
     ```
@@ -146,9 +154,11 @@ c.  Plot the precipitation data, and add the points of the peaks onto the plot. 
 d.  Add labels to the points representing the peaks to the plot.
 
     ```{r}
+    #3d
+    himalayan_precipitation3d <- 
     plot(temp_himalayan, col = temp_colr)
     plot(SpatVector, add = TRUE)
-    text(SpatVector, labels = "name", pos = 4)
+    text(SpatVector, labels = "peak", pos = 4)
 
     ```
 
@@ -156,11 +166,35 @@ d.  Add labels to the points representing the peaks to the plot.
 
 a.  Load in the elevation data (`global_elevation.tif`). What are the units for these data?
 
+    ```{r}
+    #4a Meters
+    global_elevation <- rast("image_files/image_files/global_elevation.tif")
+    ```
+
 b.  Convert the units of the raster to feet.
+
+    ```{r}
+    #4b
+    global_elevation_feet <- global_elevation * 3.28
+    global_elevation_feet
+
+    ```
 
 c.  Crop the elevation data to the same geographic extent as precipitation data.
 
+    ```{r}
+    #4c
+    precipitation_crop <- crop(global_elevation_feet, temp_himalayan)
+    precipitation_crop
+    ```
+
 d.  Plot the Himalayan elevation data.
+
+    ```{r}
+    #4d
+
+    himalayan_plot <- plot(precipitation_crop)
+    ```
 
 ### 5. Converting Raster Objects to Spatial Vector Objects (20 points)
 
@@ -168,15 +202,49 @@ Create a plot that shows precipitation for the Himalayan region above 13,000 fee
 
 a.  Create an object called `alpine_min` with the elevation threshold.
 
+    ```{r}
+    #5a
+    alpine_min <- 13000
+    ```
+
 b.  Create a logical (TRUE/FALSE) raster object with high elevation values as TRUEs
+
+    ```{r}
+    #5b
+    alpine_raster <- precipitation_crop > alpine_min
+    ```
 
 c.  Convert all TRUE values (high elevation values) to NA values. We want the polygon to shade out areas of low elevation, so we want to keep those data points.
 
+    ```{r}
+    #5c
+    alpine_raster[alpine_raster] <- NA
+
+    ```
+
 d.  Convert the logical raster from (c) to a polygon.
+
+    ```{r}
+    #5d
+    alpine_poly <- as.polygons(alpine_raster)
+    ```
 
 e.  Plot the precipitation map with a partially transparent polygon on top shading out the low-elevation sites.
 
+    ```{r}
+    plot(precipitation_crop, col= temp_colr)
+    ```
+
 f.  Save your final plot to the correct sub-directory in your RStudio Project.
+
+    ```{r}
+    # open graphic device function
+    png(filename = "figures/sw-desert-heat.png")
+    plot(temp_sw, col = temp_cols,
+         main = "Mean Annual Temperature (\u00B0C)")
+    polys(x = desert_poly)
+    dev.off() # turn of
+    ```
 
 ### 6. OPTIONAL: Making maps with `ggplot` and `tidyterra`
 
